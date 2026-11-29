@@ -1,5 +1,7 @@
 package com.gustavointech.compras.produto;
 
+import java.math.BigDecimal;
+
 import com.gustavointech.compras.mercado.Mercado;
 import com.gustavointech.compras.usuario.Usuario;
 
@@ -13,7 +15,8 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
-// A memória do sistema: "nesta loja, este nome normalizado é este produto" (a unidade de decisão do ADR 0005)
+// A memória do sistema: "nesta loja, este nome normalizado é este produto" (a unidade de decisão do ADR 0005).
+// Guarda também o conteúdo da embalagem desse nome (ADR 0006): o tamanho é do nome numa loja, e não do produto.
 @Entity
 @Table(name = "produto_apelido")
 public class ProdutoApelido {
@@ -36,6 +39,13 @@ public class ProdutoApelido {
 
     @Column(name = "nome_normalizado", nullable = false, length = 300)
     private String nomeNormalizado;
+
+    // Os dois vão juntos ou nenhum (o banco confere). Unidade: G, KG, ML, L ou UN.
+    @Column(name = "conteudo_quantidade")
+    private BigDecimal conteudoQuantidade;
+
+    @Column(name = "conteudo_unidade", length = 10)
+    private String conteudoUnidade;
 
     protected ProdutoApelido() {
     }
@@ -66,5 +76,18 @@ public class ProdutoApelido {
 
     public String getNomeNormalizado() {
         return nomeNormalizado;
+    }
+
+    public BigDecimal getConteudoQuantidade() {
+        return conteudoQuantidade;
+    }
+
+    public String getConteudoUnidade() {
+        return conteudoUnidade;
+    }
+
+    public void definirConteudo(BigDecimal quantidade, String unidade) {
+        this.conteudoQuantidade = quantidade;
+        this.conteudoUnidade = unidade;
     }
 }

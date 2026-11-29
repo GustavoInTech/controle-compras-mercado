@@ -33,7 +33,7 @@ public class ProdutoController {
         return produtos.listar(usuario.getId());
     }
 
-    // Os nomes de itens que ainda não foram ligados a um produto
+    // Os nomes de itens que ainda não foram ligados a um produto, com as sugestões
     @GetMapping("/pendentes")
     public List<PendenteResponse> pendentes(@AuthenticationPrincipal UsuarioDetalhes usuario) {
         return produtos.pendentes(usuario.getId());
@@ -44,7 +44,8 @@ public class ProdutoController {
     public ProdutoResponse criar(@Valid @RequestBody CriarProdutoRequest pedido,
             @AuthenticationPrincipal UsuarioDetalhes usuario) {
         return produtos.criar(usuario.getId(), pedido.getNome(), pedido.getCategoriaId(),
-                pedido.getMercadoId(), pedido.getNomeNormalizado());
+                pedido.getMercadoId(), pedido.getNomeNormalizado(),
+                pedido.getConteudoQuantidade(), pedido.getConteudoUnidade());
     }
 
     @PutMapping("/{id}")
@@ -59,11 +60,20 @@ public class ProdutoController {
         produtos.excluir(usuario.getId(), id);
     }
 
+    // Os nomes (por loja) ligados a este produto, com o conteúdo da embalagem
+    @GetMapping("/{id}/apelidos")
+    public List<ApelidoResponse> apelidos(@PathVariable("id") Long id,
+            @AuthenticationPrincipal UsuarioDetalhes usuario) {
+        return produtos.apelidosDoProduto(usuario.getId(), id);
+    }
+
     // Liga um nome (numa loja) a este produto, em todas as notas. Também corrige
-    // uma ligação errada.
+    // uma ligação errada
+    // e informa ou corrige o conteúdo da embalagem.
     @PostMapping("/{id}/apelidos")
     public AssociacaoResponse associar(@PathVariable("id") Long id, @Valid @RequestBody AssociarRequest pedido,
             @AuthenticationPrincipal UsuarioDetalhes usuario) {
-        return produtos.associar(usuario.getId(), id, pedido.getMercadoId(), pedido.getNomeNormalizado());
+        return produtos.associar(usuario.getId(), id, pedido.getMercadoId(), pedido.getNomeNormalizado(),
+                pedido.getConteudoQuantidade(), pedido.getConteudoUnidade());
     }
 }

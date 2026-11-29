@@ -1,10 +1,12 @@
 package com.gustavointech.compras.produto;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,6 +21,9 @@ public class ProdutoService {
     // A partir daqui o nome é considerado o MESMO (o pg_trgm devolve 1 para nomes
     // iguais)
     private static final double SIMILARIDADE_MESMO_NOME = 0.999;
+
+    // As unidades de conteúdo aceitas: a mesma lista que o banco confere
+    private static final Set<String> UNIDADES_DE_CONTEUDO = Set.of("G", "KG", "ML", "L", "UN");
 
     private final ProdutoRepository produtos;
     private final CategoriaRepository categorias;
@@ -47,9 +52,21 @@ public class ProdutoService {
         return produtos.listarDoUsuario(usuarioId).stream().map(ProdutoService::resposta).toList();
     }
 
+    // Os nomes ligados a um produto, cada um com o conteúdo da embalagem (quando
+    // informado)
+    @Transactional(readOnly = true)
+    public List<ApelidoResponse> apelidosDoProduto(Long usuarioId, Long produtoId) {
+        produtoDoUsuario(usuarioId, produtoId); // 404 se o produto não for dele
+        return apelidos.listarDoProduto(produtoId, usuarioId).stream()
+                .map(a -> new ApelidoResponse(a.getId(), a.getMercado().getId(), a.getMercado().getNome(),
+                        a.getNomeNormalizado(), a.getConteudoQuantidade(), a.getConteudoUnidade()))
+                .toList();
+    }
+
     // Os nomes que o usuário ainda precisa revisar (itens sem produto), agrupados
     // por loja e nome, com sugestões.
-    // O sistema sugere, mas nunca aplica sozinho (ADR 0005, decisão 4).
+    // O sistema sugere, mas nunca aplica sozinho (ADR 0005, decisão 4, e ADR 0006,
+    // decisão 2).
     @Transactional(readOnly = true)
     public List<PendenteResponse> pendentes(Long usuarioId) {
         // As categorias por nome, para transformar a sugestão do dicionário em um id
@@ -89,7 +106,8 @@ public class ProdutoService {
                     ((Number) linha[5]).longValue(),
                     LocalDate.parse((String) linha[6]),
                     sugestaoProduto,
-                    sugestaoCategoria));
+                    sugestaoCategoria,
+                    conteudoSugerido((String) linha[3], (String) linha[4])));
         }
         return lista;
     }
@@ -107,14 +125,31 @@ public class ProdutoService {
         return outros == null ? null : new SugestaoCategoriaResponse(outros.getId(), outros.getNome(), "PADRAO");
     }
 
+    // Item vendido por kg já tem preço por kg: não precisa de conteúdo. Para os
+    // outros, lê a medida no nome ORIGINAL.
+    private static SugestaoConteudoResponse conteudoSugerido(String nomeOriginal, String unidadeDoItem) {
+        if ("KG".equalsIgnoreCase(unidadeDoItem)) {
+            return null;
+        }
+        return LeitorConteudo.ler(nomeOriginal)
+                .map(c -> new SugestaoConteudoResponse(c.getQuantidade(), c.getUnidade(), c.isAmbiguo()))
+                .orElse(null);
+    }
+
     // Cria o produto e, se vierem mercadoId e nomeNormalizado, já liga esse nome a
-    // ele (e a todas as notas)
+    // ele (e a todas as notas),
+    // com o conteúdo da embalagem, se informado
     @Transactional
-    public ProdutoResponse criar(Long usuarioId, String nome, Long categoriaId,
-            Long mercadoId, String nomeNormalizado) {
+    public ProdutoResponse criar(Long usuarioId, String nome, Long categoriaId, Long mercadoId,
+            String nomeNormalizado, BigDecimal conteudoQuantidade, String conteudoUnidade) {
         boolean comApelido = mercadoId != null || (nomeNormalizado != null && !nomeNormalizado.isBlank());
         if (comApelido && (mercadoId == null || nomeNormalizado == null || nomeNormalizado.isBlank())) {
             throw new PedidoInvalidoException("Para ligar um nome ao produto, informe mercadoId e nomeNormalizado.");
+        }
+        validarConteudo(conteudoQuantidade, conteudoUnidade);
+        if (!comApelido && conteudoQuantidade != null) {
+            throw new PedidoInvalidoException(
+                    "O conteúdo é do nome numa loja: informe também mercadoId e nomeNormalizado.");
         }
 
         // Confere o mercado ANTES de criar o produto, para um pedido inválido não
@@ -125,7 +160,7 @@ public class ProdutoService {
                 new Produto(usuarios.getReferenceById(usuarioId), nome.strip(), categoriaOuNull(categoriaId)));
         ProdutoResponse resposta = resposta(produto);
         if (comApelido) {
-            associarApelido(usuarioId, produto, mercado, nomeNormalizado);
+            associarApelido(usuarioId, produto, mercado, nomeNormalizado, conteudoQuantidade, conteudoUnidade);
         }
         return resposta;
     }
@@ -146,27 +181,53 @@ public class ProdutoService {
     }
 
     // Liga um nome (numa loja) a um produto que já existe. Serve também para
-    // corrigir uma ligação errada.
+    // corrigir uma ligação errada
+    // e para informar ou corrigir o conteúdo da embalagem.
     @Transactional
-    public AssociacaoResponse associar(Long usuarioId, Long produtoId, Long mercadoId, String nomeNormalizado) {
+    public AssociacaoResponse associar(Long usuarioId, Long produtoId, Long mercadoId, String nomeNormalizado,
+            BigDecimal conteudoQuantidade, String conteudoUnidade) {
+        validarConteudo(conteudoQuantidade, conteudoUnidade);
         Produto produto = produtoDoUsuario(usuarioId, produtoId);
         Mercado mercado = mercadoOuErro(mercadoId);
-        int itens = associarApelido(usuarioId, produto, mercado, nomeNormalizado);
+        int itens = associarApelido(usuarioId, produto, mercado, nomeNormalizado, conteudoQuantidade, conteudoUnidade);
         return new AssociacaoResponse(produtoId, itens);
     }
 
     // Guarda (ou corrige) o apelido e liga ao produto todos os itens com aquele
-    // nome, naquela loja, em todas as notas
-    private int associarApelido(Long usuarioId, Produto produto, Mercado mercado, String nomeNormalizado) {
+    // nome, naquela loja, em todas as notas.
+    // Conteúdo no pedido: grava. Conteúdo ausente: o apelido existente mantém o que
+    // já tinha.
+    private int associarApelido(Long usuarioId, Produto produto, Mercado mercado, String nomeNormalizado,
+            BigDecimal conteudoQuantidade, String conteudoUnidade) {
         ProdutoApelido existente = apelidos
                 .findByUsuarioIdAndMercadoIdAndNomeNormalizado(usuarioId, mercado.getId(), nomeNormalizado)
                 .orElse(null);
         if (existente != null) {
             existente.setProduto(produto);
+            if (conteudoQuantidade != null) {
+                existente.definirConteudo(conteudoQuantidade, conteudoUnidade);
+            }
         } else {
-            apelidos.save(new ProdutoApelido(usuarios.getReferenceById(usuarioId), mercado, produto, nomeNormalizado));
+            ProdutoApelido novo = new ProdutoApelido(usuarios.getReferenceById(usuarioId), mercado, produto,
+                    nomeNormalizado);
+            if (conteudoQuantidade != null) {
+                novo.definirConteudo(conteudoQuantidade, conteudoUnidade);
+            }
+            apelidos.save(novo);
         }
         return apelidos.ligarItens(produto.getId(), usuarioId, mercado.getId(), nomeNormalizado);
+    }
+
+    // O conteúdo vai completo ou não vai: quantidade e unidade juntas, e a unidade
+    // de uma lista conhecida
+    private static void validarConteudo(BigDecimal quantidade, String unidade) {
+        if ((quantidade == null) != (unidade == null)) {
+            throw new PedidoInvalidoException("Informe a quantidade e a unidade do conteúdo juntas.");
+        }
+        if (quantidade != null && (quantidade.signum() <= 0 || !UNIDADES_DE_CONTEUDO.contains(unidade))) {
+            throw new PedidoInvalidoException(
+                    "Conteúdo inválido: use uma quantidade maior que zero e a unidade G, KG, ML, L ou UN.");
+        }
     }
 
     private Mercado mercadoOuErro(Long mercadoId) {

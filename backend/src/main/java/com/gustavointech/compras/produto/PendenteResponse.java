@@ -15,10 +15,12 @@ public class PendenteResponse {
     private final LocalDate ultimaCompra;
     private final SugestaoProdutoResponse sugestaoProduto;
     private final SugestaoCategoriaResponse sugestaoCategoria;
+    private final SugestaoConteudoResponse sugestaoConteudo;
 
     public PendenteResponse(Long mercadoId, String mercado, String nomeNormalizado, String nomeOriginal,
             String unidade, long ocorrencias, LocalDate ultimaCompra,
-            SugestaoProdutoResponse sugestaoProduto, SugestaoCategoriaResponse sugestaoCategoria) {
+            SugestaoProdutoResponse sugestaoProduto, SugestaoCategoriaResponse sugestaoCategoria,
+            SugestaoConteudoResponse sugestaoConteudo) {
         this.mercadoId = mercadoId;
         this.mercado = mercado;
         this.nomeNormalizado = nomeNormalizado;
@@ -28,6 +30,7 @@ public class PendenteResponse {
         this.ultimaCompra = ultimaCompra;
         this.sugestaoProduto = sugestaoProduto;
         this.sugestaoCategoria = sugestaoCategoria;
+        this.sugestaoConteudo = sugestaoConteudo;
     }
 
     public Long getMercadoId() {
@@ -66,5 +69,11 @@ public class PendenteResponse {
 
     public SugestaoCategoriaResponse getSugestaoCategoria() {
         return sugestaoCategoria;
+    }
+
+    // null para item vendido por kg (o preço já é por kg) e quando o nome não traz
+    // nenhuma medida
+    public SugestaoConteudoResponse getSugestaoConteudo() {
+        return sugestaoConteudo;
     }
 }
