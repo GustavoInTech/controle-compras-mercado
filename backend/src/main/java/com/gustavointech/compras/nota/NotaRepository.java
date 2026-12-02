@@ -69,4 +69,41 @@ public interface NotaRepository extends JpaRepository<Nota, Long> {
         List<Object[]> gastoPorCategoria(@Param("usuarioId") Long usuarioId,
                         @Param("inicio") LocalDate inicio,
                         @Param("fim") LocalDate fim);
+
+        // As linhas de nota ligadas a UM produto, com a loja, a data, o preço impresso
+        // na nota e o conteúdo do apelido
+        // (ADR 0006). Cada linha é: 0 id do item, 1 id da nota, 2 data (AAAA-MM-DD), 3
+        // id da loja, 4 loja, 5 id do produto,
+        // 6 produto, 7 nome original, 8 unidade do item, 9 preço unitário, 10 e 11
+        // conteúdo do apelido (vazios se não informado).
+        @Query(value = """
+                        SELECT i.id, n.id, TO_CHAR(n.data_compra, 'YYYY-MM-DD'), n.mercado_id, m.nome, i.produto_id, p.nome,
+                               i.nome_original, i.unidade, i.preco_unitario, a.conteudo_quantidade, a.conteudo_unidade
+                        FROM item_nota i
+                        JOIN nota n ON n.id = i.nota_id
+                        JOIN mercado m ON m.id = n.mercado_id
+                        JOIN produto p ON p.id = i.produto_id
+                        LEFT JOIN produto_apelido a ON a.usuario_id = n.usuario_id
+                                                   AND a.mercado_id = n.mercado_id
+                                                   AND a.nome_normalizado = i.nome_normalizado
+                        WHERE n.usuario_id = :usuarioId AND i.produto_id = :produtoId
+                        ORDER BY n.data_compra, n.id, i.id
+                        """, nativeQuery = true)
+        List<Object[]> observacoesDePreco(@Param("usuarioId") Long usuarioId, @Param("produtoId") Long produtoId);
+
+        // O mesmo, para todos os produtos do usuário (usado no "ficou mais caro")
+        @Query(value = """
+                        SELECT i.id, n.id, TO_CHAR(n.data_compra, 'YYYY-MM-DD'), n.mercado_id, m.nome, i.produto_id, p.nome,
+                               i.nome_original, i.unidade, i.preco_unitario, a.conteudo_quantidade, a.conteudo_unidade
+                        FROM item_nota i
+                        JOIN nota n ON n.id = i.nota_id
+                        JOIN mercado m ON m.id = n.mercado_id
+                        JOIN produto p ON p.id = i.produto_id
+                        LEFT JOIN produto_apelido a ON a.usuario_id = n.usuario_id
+                                                   AND a.mercado_id = n.mercado_id
+                                                   AND a.nome_normalizado = i.nome_normalizado
+                        WHERE n.usuario_id = :usuarioId AND i.produto_id IS NOT NULL
+                        ORDER BY n.data_compra, n.id, i.id
+                        """, nativeQuery = true)
+        List<Object[]> observacoesDePrecoDoUsuario(@Param("usuarioId") Long usuarioId);
 }
