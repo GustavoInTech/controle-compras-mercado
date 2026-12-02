@@ -34,10 +34,14 @@ public class PreviaNotaService {
             avisos.add("A chave da nota não bate com o CNPJ do texto: o texto pode ser de outra nota.");
         }
 
-        String identificador = IdentificadorNota.de(nota, chave);
+        // Os códigos que já dá para tirar do texto (ADR 0007). A impressão digital só
+        // entra se a data veio no texto.
+        CodigosNota codigos = IdentificadorNota.codigos(nota, link, nota.getDataEmissao());
+        String identificador = codigos.getIdentificador();
         Boolean jaRegistrada = identificador == null
                 ? null
-                : notas.existsByUsuarioIdAndIdentificador(usuarioId, identificador);
+                : notas.jaRegistrada(usuarioId, codigos.getChave(), codigos.getNumeroNota(),
+                        codigos.getImpressaoDigital());
 
         // Sem a linha "Valor total" (nota sem desconto), o total é o valor a pagar
         BigDecimal valorTotal = nota.getValorTotal() != null ? nota.getValorTotal() : nota.getValorAPagar();

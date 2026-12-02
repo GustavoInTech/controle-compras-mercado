@@ -40,13 +40,21 @@ public class Nota {
     @JoinColumn(name = "mercado_id", nullable = false)
     private Mercado mercado;
 
-    // Evita nota duplicada: a chave de 44 dígitos, ou cnpj|serie|numero, ou uma
-    // impressão digital
+    // O código principal da nota: a chave de 44 dígitos, ou cnpj|serie|numero, ou
+    // uma impressão digital
     @Column(name = "identificador", nullable = false, length = 64)
     private String identificador;
 
+    // Os três códigos que reconhecem a mesma nota (ADR 0007); cada um é único por
+    // usuário quando existe
     @Column(name = "chave_acesso", length = 44)
     private String chaveAcesso;
+
+    @Column(name = "numero_nota", length = 40)
+    private String numeroNota;
+
+    @Column(name = "impressao_digital", length = 64)
+    private String impressaoDigital;
 
     @Column(name = "data_compra", nullable = false)
     private LocalDate dataCompra;
@@ -95,6 +103,13 @@ public class Nota {
         itens.add(item);
     }
 
+    // Guarda os outros dois códigos que reconhecem esta nota (a chave já vem no
+    // construtor)
+    public void definirCodigos(String numeroNota, String impressaoDigital) {
+        this.numeroNota = numeroNota;
+        this.impressaoDigital = impressaoDigital;
+    }
+
     public Long getId() {
         return id;
     }
@@ -113,6 +128,14 @@ public class Nota {
 
     public String getChaveAcesso() {
         return chaveAcesso;
+    }
+
+    public String getNumeroNota() {
+        return numeroNota;
+    }
+
+    public String getImpressaoDigital() {
+        return impressaoDigital;
     }
 
     public LocalDate getDataCompra() {

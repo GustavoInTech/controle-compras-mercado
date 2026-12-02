@@ -62,16 +62,13 @@ public class SalvarNotaService {
             throw new NotaInvalidaException(motivos);
         }
 
-        String impressao = IdentificadorNota.impressaoDigital(lida, data);
-        String identificador = IdentificadorNota.de(lida, chave);
-        if (identificador == null) {
-            identificador = impressao;
-        }
-
-        // Confere os dois códigos: assim a mesma nota copiada de outra versão da página
-        // também é reconhecida
-        if (notas.existsByUsuarioIdAndIdentificador(usuarioId, identificador)
-                || notas.existsByUsuarioIdAndIdentificador(usuarioId, impressao)) {
+        // Todos os códigos que reconhecem esta nota (ADR 0007): basta UM bater com uma
+        // nota do usuário.
+        // Assim a mesma compra é reconhecida em qualquer versão da página, e em
+        // qualquer ordem.
+        CodigosNota codigos = IdentificadorNota.codigos(lida, link, data);
+        if (notas.jaRegistrada(usuarioId, codigos.getChave(), codigos.getNumeroNota(),
+                codigos.getImpressaoDigital())) {
             throw new NotaJaRegistradaException();
         }
 
@@ -79,8 +76,9 @@ public class SalvarNotaService {
         // Sem a linha "Valor total" (nota sem desconto), o total é o valor a pagar
         BigDecimal valorTotal = lida.getValorTotal() != null ? lida.getValorTotal() : lida.getValorAPagar();
 
-        Nota nota = new Nota(usuarios.getReferenceById(usuarioId), mercado, identificador, chave, data,
+        Nota nota = new Nota(usuarios.getReferenceById(usuarioId), mercado, codigos.getIdentificador(), chave, data,
                 valorTotal, lida.getDesconto(), lida.getValorAPagar());
+        nota.definirCodigos(codigos.getNumeroNota(), codigos.getImpressaoDigital());
 
         // ADR 0005: liga sozinho os itens cujo nome o usuário já confirmou nesta loja;
         // o resto fica "para revisar"
@@ -188,8 +186,13 @@ public class SalvarNotaService {
         return texto == null || texto.length() <= maximo ? texto : texto.substring(0, maximo);
     }
 
+    // Qualquer um dos índices únicos de código da nota (o do identificador e os
+    // três do ADR 0007)
     private static boolean causaEhNotaDuplicada(DataIntegrityViolationException e) {
         String mensagem = e.getMostSpecificCause().getMessage();
-        return mensagem != null && mensagem.contains("uq_nota_usuario_identificador");
+        return mensagem != null && (mensagem.contains("uq_nota_usuario_identificador")
+                || mensagem.contains("ux_nota_usuario_chave")
+                || mensagem.contains("ux_nota_usuario_numero")
+                || mensagem.contains("ux_nota_usuario_impressao"));
     }
 }
