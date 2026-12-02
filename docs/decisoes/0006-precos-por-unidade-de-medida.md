@@ -17,6 +17,7 @@ Para comparar preços entre mercados e ao longo do tempo (RF13 a RF15), o sistem
 4. **"Ficou mais caro" compara a última compra com a anterior na mesma loja.**
 5. **"Onde é mais barato" usa o último preço de cada loja, com a data**, e marca como desatualizado o que tem mais de 90 dias.
 6. **O preço usado é o de prateleira impresso na nota**, sem ratear o desconto geral.
+7. **O preço de uma compra é o menor preço por unidade pago pelo produto, naquela loja, naquela nota e naquela família.** Duas linhas do mesmo produto na mesma nota (por exemplo, dois tamanhos de linguiça) contam como uma compra só, e a comparação usa o melhor preço pago.
 
 ## Alternativas consideradas
 
