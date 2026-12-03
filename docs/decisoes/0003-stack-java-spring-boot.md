@@ -1,9 +1,9 @@
 # ADR 0003: Java, Spring Boot, PostgreSQL e React
 
-| | |
-|---|---|
-| **Status** | Aceita |
-| **Data** | 27/10/2026 |
+|            |            |
+| ---------- | ---------- |
+| **Status** | Aceita     |
+| **Data**   | 27/10/2026 |
 
 ## Contexto
 
@@ -11,12 +11,12 @@ O sistema precisa de login, banco de dados relacional, leitura e validação de 
 
 ## Decisão
 
-| Camada | Escolha |
-|---|---|
-| Backend | Java 25 (versão LTS) com Spring Boot 4.1 e Maven. Confirmar a versão mais recente em start.spring.io ao criar o projeto |
-| Banco de dados | PostgreSQL, com migrações versionadas (Flyway) |
-| Frontend | React com TypeScript (Vite) |
-| Estilo de arquitetura | Monólito, API REST em JSON |
+| Camada                | Escolha                                                                                                                 |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Backend               | Java 25 (versão LTS) com Spring Boot 4.1 e Maven. Confirmar a versão mais recente em start.spring.io ao criar o projeto |
+| Banco de dados        | PostgreSQL, com migrações versionadas (Flyway)                                                                          |
+| Frontend              | React com TypeScript (Vite)                                                                                             |
+| Estilo de arquitetura | Monólito, API REST em JSON                                                                                              |
 
 ## Por quê
 
@@ -28,18 +28,23 @@ O sistema precisa de login, banco de dados relacional, leitura e validação de 
 
 ## Alternativas consideradas
 
-| Alternativa | Por que não |
-|---|---|
+| Alternativa                                        | Por que não                                                                                                                                       |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Next.js + Supabase (JavaScript/TypeScript em tudo) | Seria mais rápido de começar e de hospedar de graça, e traz login e controle de acesso prontos. Mas não aproveita a experiência do autor com Java |
-| Python no backend | Ótimo para tratar texto, mas adicionaria uma terceira linguagem, sem vantagem decisiva para este projeto |
-| Microsserviços | Complexidade desnecessária para um projeto de uma pessoa e poucos usuários |
+| Python no backend                                  | Ótimo para tratar texto, mas adicionaria uma terceira linguagem, sem vantagem decisiva para este projeto                                          |
+| Microsserviços                                     | Complexidade desnecessária para um projeto de uma pessoa e poucos usuários                                                                        |
 
 ## Consequências
 
 **Positivas:** uso da experiência existente; stack comum no mercado; base sólida para testes automatizados.
 
 **Negativas e cuidados:**
+
 - Hospedagem gratuita de Java é mais limitada do que a de Node (risco R6), e os planos atuais precisam ser conferidos antes do deploy.
 - São duas linguagens (Java e TypeScript).
 - O isolamento dos dados por usuário não vem pronto no banco: é responsabilidade do código e deve ter testes automatizados (ver arquitetura, seção 7).
 - O Spring Boot publica versões novas com frequência. É preciso reservar tempo para atualizações ao longo do projeto.
+
+## Atualização (03/12/2026)
+
+O projeto foi criado com **Java 21** e **Spring Boot 4.0**, e não com as versões citadas acima (Java 25 e Spring Boot 4.1). A atualização para o Java 25 ficou como uma tarefa à parte. As demais escolhas (PostgreSQL, Flyway, React com TypeScript, monólito) não mudaram.
