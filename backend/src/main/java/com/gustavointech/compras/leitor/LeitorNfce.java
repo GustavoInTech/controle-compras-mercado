@@ -20,10 +20,16 @@ import java.util.regex.Pattern;
 public class LeitorNfce {
 
     // Um item da nota: nome, código, quantidade, unidade, valor unitário e valor
-    // total
+    // total.
+    // Os limites ({1,300}, {0,60}...) e os "\\s*+" (que não devolvem os espaços já
+    // lidos) impedem o tempo de leitura
+    // de explodir com um texto montado de propósito, por exemplo um "(Código:" sem
+    // o ")" seguido de milhares de
+    // espaços: sem eles o tempo crescia com o CUBO do tamanho do texto. Para notas
+    // de verdade o resultado é o mesmo.
     private static final Pattern ITEM = Pattern.compile(
-            "^([^\\n]+?)\\s*\\(Código:\\s*([^)]*?)\\s*\\)\\s*Qtde\\.:\\s*([\\d.,]+)\\s*UN:\\s*(\\S+)"
-                    + "\\s*Vl\\.\\s*Unit\\.:\\s*([\\d.,]+)\\s*Vl\\.\\s*Total\\s*([\\d.,]+)",
+            "^([^\\n]{1,300}?)\\s*+\\(Código:\\s*+([^)\\n]{0,60}?)\\s*+\\)\\s*+Qtde\\.:\\s*+([\\d.,]{1,30})\\s*+UN:\\s*+(\\S{1,10})"
+                    + "\\s*+Vl\\.\\s*+Unit\\.:\\s*+([\\d.,]{1,30})\\s*+Vl\\.\\s*+Total\\s*+([\\d.,]{1,30})",
             Pattern.MULTILINE);
     private static final Pattern CNPJ = Pattern.compile("CNPJ:\\s*([\\d./-]+)", Pattern.CASE_INSENSITIVE);
     private static final Pattern QTD_ITENS = Pattern.compile("Qtd\\. total de itens:\\s*(\\d+)");
@@ -35,7 +41,7 @@ public class LeitorNfce {
     private static final Pattern EMISSAO = Pattern.compile("Emiss[ãa]o:\\s*(\\d{2})/(\\d{2})/(\\d{4})");
     private static final Pattern CHAVE = Pattern.compile("Chave de acesso:\\s*([\\d ]{44,60})");
     private static final Pattern NUMERO_SERIE = Pattern.compile("Número:\\s*(\\d+)\\s+Série:\\s*(\\d+)");
-    private static final Pattern PAGAMENTO = Pattern.compile("^(\\D+?)\\s*([\\d.,]+)$");
+    private static final Pattern PAGAMENTO = Pattern.compile("^(\\D{1,100}?)\\s*+([\\d.,]{1,30})$");
 
     public NotaLida ler(String textoBruto) {
         String texto = textoBruto.replace("\r", "").replace('\u00a0', ' ');
