@@ -154,7 +154,7 @@ public class ProdutoService {
 
         // Confere o mercado ANTES de criar o produto, para um pedido inválido não
         // deixar nada pela metade
-        Mercado mercado = comApelido ? mercadoOuErro(mercadoId) : null;
+        Mercado mercado = comApelido ? mercadoOuErro(usuarioId, mercadoId) : null;
 
         Produto produto = produtos.save(
                 new Produto(usuarios.getReferenceById(usuarioId), nome.strip(), categoriaOuNull(categoriaId)));
@@ -188,7 +188,7 @@ public class ProdutoService {
             BigDecimal conteudoQuantidade, String conteudoUnidade) {
         validarConteudo(conteudoQuantidade, conteudoUnidade);
         Produto produto = produtoDoUsuario(usuarioId, produtoId);
-        Mercado mercado = mercadoOuErro(mercadoId);
+        Mercado mercado = mercadoOuErro(usuarioId, mercadoId);
         int itens = associarApelido(usuarioId, produto, mercado, nomeNormalizado, conteudoQuantidade, conteudoUnidade);
         return new AssociacaoResponse(produtoId, itens);
     }
@@ -230,8 +230,10 @@ public class ProdutoService {
         }
     }
 
-    private Mercado mercadoOuErro(Long mercadoId) {
-        return mercados.findById(mercadoId)
+    // O mercado é compartilhado entre usuários: só vale um onde este usuário já tem
+    // nota
+    private Mercado mercadoOuErro(Long usuarioId, Long mercadoId) {
+        return mercados.buscarDoUsuario(mercadoId, usuarioId)
                 .orElseThrow(() -> new ReferenciaInvalidaException("Mercado não encontrado."));
     }
 
