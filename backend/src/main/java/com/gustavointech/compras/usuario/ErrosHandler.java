@@ -3,8 +3,10 @@ package com.gustavointech.compras.usuario;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -28,6 +30,17 @@ public class ErrosHandler {
                 HttpStatus.UNAUTHORIZED, "E-mail ou senha inválidos.");
         problema.setTitle("Não autenticado");
         return problema;
+    }
+
+    // 429: errou demais. O cabeçalho Retry-After diz quantos segundos faltam, para
+    // o frontend avisar o usuário.
+    @ExceptionHandler(MuitasTentativasException.class)
+    public ResponseEntity<ProblemDetail> muitasTentativas(MuitasTentativasException e) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, e.getMessage());
+        problema.setTitle("Muitas tentativas");
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, String.valueOf(e.getSegundosParaTentarDeNovo()))
+                .body(problema);
     }
 
     // 403 (e não 401): o usuário ESTÁ logado, só errou a confirmação. Um 401 faria
