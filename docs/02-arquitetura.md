@@ -151,7 +151,7 @@ Todas as rotas exigem login, exceto as marcadas como públicas. Rotas que altera
 | `GET`, `PUT`, `DELETE /api/usuario/meta`               | Consulta, define e remove a meta mensal                                               |
 | `POST /api/usuario/excluir`                            | Exclui a conta e todos os dados, pedindo a senha (LGPD)                               |
 
-Respostas de erro comuns: 400 (pedido inválido), 401 (sem login), 403 (token CSRF ausente, ou senha incorreta ao excluir a conta), 404 (não existe **ou é de outro usuário**), 409 (repetido), 422 (o pedido está bem escrito, mas não pode ser aceito).
+Respostas de erro comuns: 400 (pedido inválido), 401 (sem login), 403 (token CSRF ausente, ou senha incorreta ao excluir a conta), 404 (não existe **ou é de outro usuário**), 409 (repetido), 422 (o pedido está bem escrito, mas não pode ser aceito), 429 (muitas tentativas de login; o cabeçalho `Retry-After` diz quantos segundos esperar).
 
 ## 9. Segurança e privacidade
 
@@ -180,7 +180,7 @@ Respostas de erro comuns: 400 (pedido inválido), 401 (sem login), 403 (token CS
 - **Testes:** Java puro sem Spring (leitor, identificador da nota, leitor de conteúdo, dicionário, cálculo e análise de preços) e testes de integração com Spring e PostgreSQL real, em que cada teste desfaz o que gravou. Rodam com `mvnw test`.
 - **Desenvolvimento:** PostgreSQL em Docker (Docker Compose, porta 5433), backend e frontend rodando na máquina.
 - **Migrações:** Flyway, com os scripts versionados no repositório (ver o [modelo de dados](03-modelo-de-dados.md)).
-- **Integração contínua:** ainda não configurada.
+- **Integração contínua:** GitHub Actions roda os testes e o teste de ponta a ponta a cada push na main.
 - **Produção:** a definir.
 
 ## 12. Decisões ainda abertas
