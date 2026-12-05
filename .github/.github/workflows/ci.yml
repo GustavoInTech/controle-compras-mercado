@@ -1,0 +1,134 @@
+name: CI
+
+# Roda a cada push na main e a cada pull request para a main
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Menor privilégio: este workflow só precisa ler o código
+permissions:
+  contents: read
+
+# Se chegar outro push enquanto o anterior ainda roda, cancela o anterior (o resultado dele já não importa)
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# O Spring lê o banco destas variáveis (no computador, elas vêm do arquivo .env).
+# A senha abaixo só existe no banco descartável que o GitHub liga para cada execução.
+env:
+  DB_NAME: compras
+  DB_USER: compras
+  DB_PASSWORD: senha-so-do-ci
+
+jobs:
+  testes:
+    name: Testes do backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      banco:
+        image: postgres:17
+        env:
+          POSTGRES_DB: compras
+          POSTGRES_USER: compras
+          POSTGRES_PASSWORD: senha-so-do-ci
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U compras -d compras"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Rodar os testes
+        working-directory: backend
+        run: |
+          sed -i 's/\r$//' mvnw
+          chmod +x mvnw
+          ./mvnw -B -ntp test
+
+      - name: Guardar os relatórios dos testes (só se falhar)
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: relatorios-dos-testes
+          path: backend/target/surefire-reports
+          retention-days: 7
+
+  ponta-a-ponta:
+    name: Teste de ponta a ponta
+    needs: testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      banco:
+        image: postgres:17
+        env:
+          POSTGRES_DB: compras
+          POSTGRES_USER: compras
+          POSTGRES_PASSWORD: senha-so-do-ci
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U compras -d compras"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Empacotar o servidor
+        working-directory: backend
+        run: |
+          sed -i 's/\r$//' mvnw
+          chmod +x mvnw
+          ./mvnw -B -ntp -DskipTests package
+
+      - name: Ligar o servidor e esperar ele responder
+        working-directory: backend
+        run: |
+          JAR=$(ls target/*.jar | grep -v '\.original$' | head -n 1)
+          echo "Ligando $JAR"
+          nohup java -jar "$JAR" > ../servidor.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:8080/api/saude > /dev/null; then
+              echo "Servidor no ar"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "O servidor não subiu a tempo. Log:"
+          cat ../servidor.log
+          exit 1
+
+      - name: Rodar o teste de ponta a ponta
+        run: node scripts/teste-ponta-a-ponta.mjs
+
+      - name: Guardar o log do servidor (só se falhar)
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: log-do-servidor
+          path: servidor.log
+          retention-days: 7

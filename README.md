@@ -1,5 +1,7 @@
 # Controle de Compras de Mercado
 
+[![CI](https://github.com/GustavoInTech/controle-compras-mercado/actions/workflows/ci.yml/badge.svg)](https://github.com/GustavoInTech/controle-compras-mercado/actions/workflows/ci.yml)
+
 Aplicação web para acompanhar quanto você gasta no supermercado, a partir do texto das suas notas fiscais (NFC-e). Você cola o texto da nota, o sistema lê e organiza os itens, e mostra o gasto do mês, o gasto por categoria, onde cada produto é mais barato e o que ficou mais caro.
 
 Projeto pessoal, feito para uso de família e amigos, e para estudar engenharia de software de ponta a ponta: requisitos, arquitetura, decisões registradas, banco versionado, testes e segurança.
@@ -142,7 +144,7 @@ O texto bruto da nota e o CPF nunca são gravados nem aparecem em logs. Cada usu
 
 ## Próximos passos
 
-Frontend em React (design e telas), hospedagem, limite de tentativas de login e integração contínua.
+Frontend em React (design e telas) e hospedagem.
 
 ## Autor
 
