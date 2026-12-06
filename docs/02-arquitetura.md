@@ -16,7 +16,7 @@ O sistema é um **monólito**: um único backend que concentra toda a lógica, u
 
 ```mermaid
 flowchart LR
-    U["Usuário (celular ou computador)"] --> F["Frontend: React + TypeScript"]
+    U["Usuário (celular ou computador)"] --> F["Frontend: Angular + TypeScript"]
     F -->|"HTTPS, JSON, cookie de sessão"| B["Backend: Java + Spring Boot"]
     B --> D[("PostgreSQL")]
 ```
@@ -25,7 +25,7 @@ flowchart LR
 
 | Peça                   | Tecnologia                          | Responsabilidade                                                                         |
 | ---------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------- |
-| Frontend (a construir) | React + TypeScript (Vite)           | Telas, formulários, gráficos. Não contém regra de negócio nem conta de dinheiro          |
+| Frontend (a construir) | Angular + TypeScript (Angular CLI)  | Telas, formulários, gráficos. Não contém regra de negócio nem conta de dinheiro          |
 | Backend                | Java 21, Spring Boot 4.0, Maven     | Autenticação, leitura e validação da nota, regras de negócio, consultas de gasto e preço |
 | Banco de dados         | PostgreSQL 17, migrações com Flyway | Guardar usuários, notas, itens, produtos e mercados                                      |
 
@@ -194,7 +194,7 @@ Respostas de erro comuns: 400 (pedido inválido), 401 (sem login), 403 (token CS
 
 - [0001: Não ler automaticamente o site da Fazenda](decisoes/0001-nao-ler-site-da-fazenda.md)
 - [0002: Entrada de notas por texto copiado](decisoes/0002-entrada-por-copiar-e-colar.md)
-- [0003: Java, Spring Boot, PostgreSQL e React](decisoes/0003-stack-java-spring-boot.md)
+- [0003: Java, Spring Boot, PostgreSQL e Angular](decisoes/0003-stack-java-spring-boot.md)
 - [0004: Autenticação por sessão com cookie](decisoes/0004-autenticacao-por-sessao-com-cookie.md)
 - [0005: Produtos e associação de nomes](decisoes/0005-produtos-e-associacao-de-nomes.md)
 - [0006: Preços por unidade de medida](decisoes/0006-precos-por-unidade-de-medida.md)

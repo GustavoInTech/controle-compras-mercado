@@ -12,7 +12,7 @@ Projeto pessoal, feito para uso de família e amigos, e para estudar engenharia 
 | ------------------------------------------------- | ------------------ |
 | Backend (API em Java e Spring Boot)               | Completo e testado |
 | Banco de dados (PostgreSQL, migrações com Flyway) | Completo           |
-| Frontend (React e TypeScript)                     | Ainda não iniciado |
+| Frontend (Angular e TypeScript)                   | Ainda não iniciado |
 
 ## O que o backend já faz
 
@@ -29,7 +29,7 @@ A Fazenda não permite que o sistema leia a nota automaticamente, então a entra
 
 ## Tecnologias
 
-Java 21, Spring Boot 4.0, Spring Security, Spring Data JPA, PostgreSQL 17, Flyway, Maven, Docker (só para o banco). Testes com JUnit e Spring Test. O frontend será em React com TypeScript.
+Java 21, Spring Boot 4.0, Spring Security, Spring Data JPA, PostgreSQL 17, Flyway, Maven, Docker (só para o banco). Testes com JUnit e Spring Test. O frontend será em Angular com TypeScript.
 
 ## Como rodar
 
@@ -132,7 +132,7 @@ Decisões de projeto registradas:
 
 - [0001: Não ler automaticamente o site da Fazenda](docs/decisoes/0001-nao-ler-site-da-fazenda.md)
 - [0002: Entrada de notas por texto copiado](docs/decisoes/0002-entrada-por-copiar-e-colar.md)
-- [0003: Java, Spring Boot, PostgreSQL e React](docs/decisoes/0003-stack-java-spring-boot.md)
+- [0003: Java, Spring Boot, PostgreSQL e Angular](docs/decisoes/0003-stack-java-spring-boot.md)
 - [0004: Autenticação por sessão com cookie](docs/decisoes/0004-autenticacao-por-sessao-com-cookie.md)
 - [0005: Produtos e associação de nomes](docs/decisoes/0005-produtos-e-associacao-de-nomes.md)
 - [0006: Preços por unidade de medida](docs/decisoes/0006-precos-por-unidade-de-medida.md)
@@ -144,7 +144,7 @@ O texto bruto da nota e o CPF nunca são gravados nem aparecem em logs. Cada usu
 
 ## Próximos passos
 
-Frontend em React (design e telas) e hospedagem.
+Frontend em Angular (design e telas) e hospedagem.
 
 ## Autor
 
