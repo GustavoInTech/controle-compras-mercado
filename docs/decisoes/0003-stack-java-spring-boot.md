@@ -15,7 +15,7 @@ O sistema precisa de login, banco de dados relacional, leitura e validação de 
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | Backend               | Java 25 (versão LTS) com Spring Boot 4.1 e Maven. Confirmar a versão mais recente em start.spring.io ao criar o projeto |
 | Banco de dados        | PostgreSQL, com migrações versionadas (Flyway)                                                                          |
-| Frontend              | React com TypeScript (Vite)                                                                                             |
+| Frontend              | Angular e TypeScript                                                                                                    |
 | Estilo de arquitetura | Monólito, API REST em JSON                                                                                              |
 
 ## Por quê
@@ -24,7 +24,7 @@ O sistema precisa de login, banco de dados relacional, leitura e validação de 
 - **Os dados são relacionais** (usuário, nota, item, produto, mercado) e as telas dependem de somas e comparações. PostgreSQL resolve isso bem e tem busca por similaridade de texto, útil para o reconhecimento de produtos (RF12).
 - **Dinheiro exige precisão:** Java tem `BigDecimal` e o PostgreSQL tem `NUMERIC` (RNF03).
 - **Spring Boot 4.x** é a linha atual do framework. A linha 3.5, segundo as fontes consultadas em 27/10/2026, teve o suporte gratuito encerrado em 30/06/2026 (a confirmar na página oficial do Spring). Começar na 3.5 significaria nascer desatualizado.
-- **React com TypeScript** tem amplo uso no mercado, e o frontend separado do backend deixa as duas partes evoluírem independentemente.
+- **Angular com TypeScript** tem amplo uso no mercado, e o frontend separado do backend deixa as duas partes evoluírem independentemente.
 
 ## Alternativas consideradas
 
@@ -47,4 +47,8 @@ O sistema precisa de login, banco de dados relacional, leitura e validação de 
 
 ## Atualização (03/12/2026)
 
-O projeto foi criado com **Java 21** e **Spring Boot 4.0**, e não com as versões citadas acima (Java 25 e Spring Boot 4.1). A atualização para o Java 25 ficou como uma tarefa à parte. As demais escolhas (PostgreSQL, Flyway, React com TypeScript, monólito) não mudaram.
+O projeto foi criado com **Java 21** e **Spring Boot 4.0**, e não com as versões citadas acima (Java 25 e Spring Boot 4.1). A atualização para o Java 25 ficou como uma tarefa à parte. As demais escolhas (PostgreSQL, Flyway, Angular com TypeScript, monólito) não mudaram.
+
+## Atualização (05/12/2026)
+
+A escolha do frontend (React) foi substituída pela [ADR 0009](0009-frontend-em-angular.md): o frontend será em Angular com TypeScript.

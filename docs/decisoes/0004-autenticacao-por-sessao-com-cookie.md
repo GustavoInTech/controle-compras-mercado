@@ -7,7 +7,7 @@
 
 ## Contexto
 
-O sistema guarda dados pessoais de compras e tem um frontend (React) separado do backend (Spring Boot). Precisa de login, logout, troca de senha e exclusão de conta (RF18), com os dados de cada usuário isolados. A versão 1 tem poucos usuários, um único servidor e nenhum aplicativo de celular nativo.
+O sistema guarda dados pessoais de compras e tem um frontend (Angular) separado do backend (Spring Boot). Precisa de login, logout, troca de senha e exclusão de conta (RF18), com os dados de cada usuário isolados. A versão 1 tem poucos usuários, um único servidor e nenhum aplicativo de celular nativo.
 
 O servidor não lembra de um pedido para o outro, então depois do login o navegador precisa apresentar algo que prove quem é o usuário em cada pedido.
 
